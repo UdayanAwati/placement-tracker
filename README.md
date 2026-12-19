@@ -10,6 +10,17 @@ A full-stack MERN application built to track job applications, online assessment
 - **Centralized Error Handling:** Backend middleware handles Mongoose `ValidationError` and invalid `CastError` ObjectIds with consistent JSON responses.
 - **Responsive UI:** Built with React (Vite), modular components, loading/empty states, and error banners.
 
+## Screenshots
+
+### Dashboard & Summary Stats
+![Dashboard](screenshots/dashboard.png)
+
+### Add / Edit Application Modal
+![Add Application Modal](screenshots/add-modal.png)
+
+### Status Filtering & Search
+![Filtered View](screenshots/filtered.png)
+
 ## Tech Stack
 
 - **Frontend:** React (Vite), Axios, modern CSS
@@ -27,6 +38,7 @@ placement-tracker/
 │       ├── components/      # ApplicationCard, ApplicationForm, StatsBar
 │       ├── App.jsx
 │       └── App.css
+├── screenshots/             # App screenshots
 └── server/                  # Express & MongoDB backend
     └── src/
         ├── controllers/     # CRUD & query filter logic
@@ -78,9 +90,27 @@ npm run dev
 ```
 Open `http://localhost:5173` in your browser.
 
-## Development Workflow with CodeZero
+## AI Development Experience (CodeZero)
 
-This project was planned, implemented, and verified incrementally using the **CodeZero** VS Code extension:
-1. **Model (`Application.js`):** Generated Mongoose schema with required checks, trimming, `status` enum constraints, defaults, and `timestamps: true`.
-2. **Backend API:** Implemented CRUD controllers with escaped regex search, Express routes, and centralized error middleware; verified with `node --check` and PowerShell API tests.
-3. **Frontend UI:** Built `StatsBar`, `ApplicationCard`, `ApplicationForm`, and `App.jsx`; verified with `npm run lint --prefix client` and `npm run build --prefix client`.
+I used the **CodeZero VS Code extension** alongside GitHub Copilot CLI to follow a structured plan-review-implement workflow across three core development tasks:
+
+1. **Application Mongoose Model (`server/src/models/Application.js`)**
+   - **How CodeZero helped:** Planned and generated the Mongoose schema using the project's existing ES module syntax, including field constraints (`trim`, `maxlength`, `enum`), default values, custom validation messages, and `timestamps: true`.
+   - **Independent verification:** Reviewed the generated schema against requirements, confirmed the `Application` export and all 5 status enum values, and verified the backend restarted cleanly with `nodemon` and no errors.
+   - **Outcome:** A clean, validated database model ready for CRUD operations and committed to `main`.
+
+2. **Backend CRUD API & Centralized Error Handling (`server/src/`)**
+   - **How CodeZero helped:** Planned and implemented `applicationController.js`, `applicationRoutes.js`, and `errorHandler.js`, mounted the routes in `app.js` while keeping `/api/health`, and safely escaped user input for case-insensitive regex search.
+   - **Independent verification:** Ran `node --check` on all four modified files, tested live `POST`, `GET`, and filtered `GET ?status=&search=` endpoints in PowerShell, verified data persistence in MongoDB Compass (`placement-tracker` → `applications`), and confirmed an invalid ObjectId returned HTTP `400` (`"Invalid application ID"`).
+   - **Outcome:** Fully functional, verified REST API with consistent error responses.
+
+3. **React Frontend UI (`client/src/`)**
+   - **How CodeZero helped:** Built the modular `ApplicationForm.jsx`, `ApplicationCard.jsx`, and `StatsBar.jsx` components, updated `App.jsx` and `App.css`, and wired up search/filter query parameters, delete confirmation, and loading/empty/error states.
+   - **Independent verification:** Ran `npm run lint --prefix client` and `npm run build --prefix client` (both passed cleanly), then manually tested creating, editing, filtering, searching, and deleting records in the browser and refreshing to confirm MongoDB persistence.
+   - **Outcome:** Responsive, working MERN frontend with clean build and lint checks.
+
+## Known Limitations
+
+- **Single-user scope:** There is no user authentication or multi-user login; all applications live in one shared `applications` collection.
+- **Automated backend tests:** `server/package.json` uses a placeholder test script, so backend endpoints were verified via `node --check`, PowerShell `Invoke-RestMethod` checks, and MongoDB Compass rather than an automated Jest/Supertest suite.
+- **Local environment setup:** Running the app requires your own MongoDB Atlas connection string in `server/.env`.
