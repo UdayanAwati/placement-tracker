@@ -1,2 +1,16 @@
-// TODO: Create an express.Router() and map HTTP verbs/paths to controller functions.
-// TODO: Export the router, then mount it in app.js.
+import { Router } from "express";
+import {
+  createApplication,
+  deleteApplication,
+  getApplications,
+  updateApplication,
+} from "../controllers/applicationController.js";
+
+const router = Router();
+
+router.get("/", getApplications);
+router.post("/", createApplication);
+router.put("/:id", updateApplication);
+router.delete("/:id", deleteApplication);
+
+export default router;
